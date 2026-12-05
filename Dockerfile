@@ -21,6 +21,6 @@ USER appuser
 
 VOLUME ["/app/uploads"]
 
-EXPOSE 80/tcp
+EXPOSE 8080/tcp
 
 ENTRYPOINT ["java", "-jar", "app.jar"]
