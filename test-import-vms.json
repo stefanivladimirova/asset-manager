@@ -1,0 +1,53 @@
+[
+  {
+    "physicalServerId": "befa7d1d-05c7-4ef7-9406-4ecbf54b586f",
+    "name": "vm-import-web-01",
+    "type": "VM",
+    "vcpuCount": 4,
+    "ramGb": 16,
+    "diskGb": 100,
+    "osImage": "Ubuntu 22.04 LTS",
+    "assignedProject": "Web Platform",
+    "periodStart": "2026-01-01",
+    "periodEnd": "2026-12-31",
+    "notes": "Frontend web server, imported via JSON"
+  },
+  {
+    "physicalServerId": "befa7d1d-05c7-4ef7-9406-4ecbf54b586f",
+    "name": "vm-import-db-01",
+    "type": "VM",
+    "vcpuCount": 8,
+    "ramGb": 64,
+    "diskGb": 500,
+    "osImage": "Debian 12",
+    "assignedProject": "Database Cluster",
+    "periodStart": "2026-01-01",
+    "periodEnd": "2027-06-30",
+    "notes": "Primary database node"
+  },
+  {
+    "physicalServerId": "ca3c2d7f-ec75-4553-8ed3-543f9ef4233d",
+    "name": "vm-import-container-01",
+    "type": "DOCKER_CONTAINER",
+    "vcpuCount": 2,
+    "ramGb": 8,
+    "diskGb": 50,
+    "osImage": "nginx:1.25-alpine",
+    "assignedProject": "CI/CD Pipeline",
+    "periodStart": "2026-03-01",
+    "notes": "Docker container for reverse proxy"
+  },
+  {
+    "physicalServerId": "71510620-5561-43df-817b-e3c4405c66bb",
+    "name": "vm-import-ml-01",
+    "type": "VM",
+    "vcpuCount": 16,
+    "ramGb": 128,
+    "diskGb": 1000,
+    "osImage": "Ubuntu 24.04 LTS",
+    "assignedProject": "ML Research",
+    "periodStart": "2026-02-01",
+    "periodEnd": "2026-08-31",
+    "notes": "GPU-accelerated ML training node"
+  }
+]
