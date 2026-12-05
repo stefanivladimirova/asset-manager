@@ -1,0 +1,4 @@
+hostname,manufacturer,model,cpuSpecs,cpuCores,ramGb,diskSpecs,totalDiskGb,osHypervisor,locationBuilding,locationRoom,rackName,rackUnit,internalIp,purchaseDate,warrantyExpiryDate,purchasePriceExclVat,usefulLifeYears,monthlyPowerCost,supplierName,notes
+srv-csv-01,Dell,PowerEdge R640,"Intel Xeon Gold 6226R",32,128,"2× 480GB SSD",960,VMware ESXi 7.0,Campus Block A,Server Room 101,RACK-A1,U1–U2,10.0.1.61,2024-03-10,2027-03-10,18500,5,110,Dell Technologies,Imported via CSV bulk import test
+srv-csv-02,HP,ProLiant DL360 Gen10,"Intel Xeon Silver 4210R",20,64,"1× 960GB SSD",960,Debian 12,Campus Block B,Server Room 202,RACK-B4,U5,10.0.1.62,2024-07-20,2027-07-20,12000,5,80,HP Enterprise,Web server node
+srv-csv-03,Supermicro,SuperServer 6029P-TR,"Intel Xeon Gold 5220R",48,384,"8× 1.92TB NVMe",15360,Proxmox VE 8,"Data Center North","DC-N Room 1",RACK-DC1,U30–U34,10.0.3.5,2023-11-01,2026-11-01,45000,5,200,Supermicro Direct,"High-memory database server, CSV import"

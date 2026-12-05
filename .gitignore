@@ -1,0 +1,11 @@
+target/
+*.class
+*.jar
+.idea/
+*.iml
+.env
+*.log
+uploads/
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/

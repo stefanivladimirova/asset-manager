@@ -1,0 +1,54 @@
+spring:
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 52MB
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/asset_manager
+    username: ${DB_USERNAME:asset_user}
+    password: ${DB_PASSWORD:asset_pass}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+
+app:
+  upload-dir: ${UPLOAD_DIR:./uploads}
+
+  jwt:
+    secret: ${JWT_SECRET:ThisIsAVeryLongSecretKeyForJWTTokenSigningThatIsAtLeast256BitsLong!!}
+    access-token-expiration-ms: 900000       # 15 минути
+    refresh-token-expiration-ms: 604800000   # 7 дни
+
+  mfa:
+    issuer: AssetManager
+
+  security:
+    # Операции изискващи MFA re-verification
+    mfa-required-actions:
+      - SERVER_DECOMMISSION
+      - PURCHASE_APPROVE
+      - USER_ROLE_CHANGE
+
+server:
+  port: 8080
+  servlet:
+    context-path: /api
+
+logging:
+  level:
+    bg.assetmanager: DEBUG
+    org.springframework.security: INFO
+    org.flywaydb: INFO
