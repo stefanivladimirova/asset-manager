@@ -5,7 +5,7 @@ spring:
       max-request-size: 52MB
 
   datasource:
-    url: jdbc:postgresql://localhost:5432/asset_manager
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/asset_manager}
     username: ${DB_USERNAME:asset_user}
     password: ${DB_PASSWORD:asset_pass}
     driver-class-name: org.postgresql.Driver
