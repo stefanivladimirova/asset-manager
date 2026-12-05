@@ -1,0 +1,90 @@
+# GitLab CI/CD Pipeline for asset-manager
+
+image: docker:latest
+stages:
+  - build
+  - deploy
+variables:
+  DOCKER_DRIVER: overlay2
+  CI_CONFIG_HASH: 4d018eb2f079423cc2fda9772320bf18c2ecfb63ae8e7ab969cd78c0d5907e72
+.before_script_common:
+  variables: {}
+  before_script:
+    - apk add --no-cache curl bash
+    - curl --silent "https://gitlab.com/gitlab-org/incubation-engineering/mobile-devops/download-secure-files/-/raw/main/installer" | bash
+    - |-
+      if [ "$CI_COMMIT_BRANCH" = "$CI_DEFAULT_BRANCH" ]; then
+        echo "Using docker-compose.main.yaml"
+        cp -rf .secure_files/docker-compose.main.yaml docker-compose.yml
+        ls -la
+      elif [ "$CI_COMMIT_BRANCH" = "dev" ]; then
+        echo "Using docker-compose.dev.yaml"
+        cp -rf .secure_files/docker-compose.dev.yaml docker-compose.yml
+      else
+        echo "Unsupported branch: $CI_COMMIT_BRANCH"
+        exit 1
+      fi
+build_asset-manager:
+  extends: .before_script_common
+  stage: build
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+    - if: $CI_COMMIT_BRANCH == "dev"
+    - when: never
+  tags:
+    - HSS
+  script:
+    - docker compose -f docker-compose.yml build asset-manager --no-cache
+    - docker tag asset-manager-de2n2h-asset-manager asset-manager-de2n2h-asset-manager:$CI_COMMIT_BRANCH
+    - docker save asset-manager-de2n2h-asset-manager:$CI_COMMIT_BRANCH -o asset-manager-de2n2h-asset-manager.tar
+  artifacts:
+    paths:
+      - asset-manager-de2n2h-asset-manager.tar
+deploy_asset-manager:
+  extends: .before_script_common
+  stage: deploy
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+    - if: $CI_COMMIT_BRANCH == "dev"
+    - when: never
+  tags:
+    - HSS
+  needs:
+    - build_asset-manager
+  script:
+    - docker compose -f docker-compose.yml rm -s -f asset-manager || true
+    - docker rmi asset-manager-de2n2h-asset-manager:$CI_COMMIT_BRANCH || true
+    - docker load -i asset-manager-de2n2h-asset-manager.tar
+    - docker compose -f docker-compose.yml up -d asset-manager
+build_frontend:
+  extends: .before_script_common
+  stage: build
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+    - if: $CI_COMMIT_BRANCH == "dev"
+    - when: never
+  tags:
+    - HSS
+  script:
+    - docker compose -f docker-compose.yml build frontend --no-cache
+    - docker tag asset-manager-de2n2h-frontend asset-manager-de2n2h-frontend:$CI_COMMIT_BRANCH
+    - docker save asset-manager-de2n2h-frontend:$CI_COMMIT_BRANCH -o asset-manager-de2n2h-frontend.tar
+  artifacts:
+    paths:
+      - asset-manager-de2n2h-frontend.tar
+deploy_frontend:
+  extends: .before_script_common
+  stage: deploy
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+    - if: $CI_COMMIT_BRANCH == "dev"
+    - when: never
+  tags:
+    - HSS
+  needs:
+    - build_frontend
+  script:
+    - docker compose -f docker-compose.yml rm -s -f frontend || true
+    - docker rmi asset-manager-de2n2h-frontend:$CI_COMMIT_BRANCH || true
+    - docker load -i asset-manager-de2n2h-frontend.tar
+    - docker compose -f docker-compose.yml up -d frontend
