@@ -1,35 +1,26 @@
 services:
 
-  backend:
+  asset-manager:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: asset-manager-frontend
+    restart: unless-stopped
+    depends_on:
+      - asset-manager-backend
+    ports:
+      - "80:80"
+
+  asset-manager-backend:
     build:
       context: .
       dockerfile: Dockerfile
-      args:
-        DB_Host:     ${DB_Host:-10.10.108.51}
-        DB_Port:     ${DB_Port:-5432}
-        DB_Name:     ${DB_Name:-asset_manager}
-        DB_Username: ${DB_Username:-asset_user}
-        DB_Password: ${DB_Password:-asset_pass}
-        API_PORT:    8080
     container_name: asset-manager-backend
     restart: unless-stopped
     volumes:
       - uploads_data:/app/uploads
     ports:
       - "8080:8080"
-
-  frontend:
-    build:
-      context: ./frontend
-      dockerfile: Dockerfile
-      args:
-        API: ${API:-http://localhost:8080}
-    container_name: asset-manager-frontend
-    restart: unless-stopped
-    depends_on:
-      - backend
-    ports:
-      - "80:80"
 
 volumes:
   uploads_data:
