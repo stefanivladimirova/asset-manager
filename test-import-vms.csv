@@ -1,5 +1,5 @@
-physicalServerId,name,type,vcpuCount,ramGb,diskGb,osImage,assignedProject,periodStart,periodEnd,notes
-befa7d1d-05c7-4ef7-9406-4ecbf54b586f,vm-csv-api-01,VM,4,16,120,Ubuntu 22.04 LTS,API Services,2026-01-01,2026-12-31,REST API backend node
-ca3c2d7f-ec75-4553-8ed3-543f9ef4233d,vm-csv-cache-01,VM,2,8,50,Redis 7.0,Caching Layer,2026-02-01,2027-01-31,In-memory cache server
-ca3c2d7f-ec75-4553-8ed3-543f9ef4233d,vm-csv-docker-01,DOCKER_CONTAINER,2,4,30,node:20-alpine,Frontend Build,2026-03-15,,Node.js container for frontend builds
-71510620-5561-43df-817b-e3c4405c66bb,vm-csv-analytics-01,VM,8,32,300,Ubuntu 24.04 LTS,Analytics Platform,2026-01-15,2026-12-31,"Analytics and reporting workload, CSV import"
+physicalServerHostname,name,type,vcpuCount,ramGb,diskGb,osImage,assignedProject,periodStart,periodEnd,notes
+srv-csv-01,vm-csv-api-01,VM,4,16,120,Ubuntu 22.04 LTS,API Services,2026-01-01,2026-12-31,REST API backend node
+srv-csv-02,vm-csv-cache-01,VM,2,8,50,Redis 7.0,Caching Layer,2026-02-01,2027-01-31,In-memory cache server
+srv-csv-02,vm-csv-docker-01,DOCKER_CONTAINER,2,4,30,node:20-alpine,Frontend Build,2026-03-15,,Node.js container for frontend builds
+srv-csv-03,vm-csv-analytics-01,VM,8,32,300,Ubuntu 24.04 LTS,Analytics Platform,2026-01-15,2026-12-31,"Analytics and reporting workload"

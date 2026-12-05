@@ -1,0 +1,52 @@
+services:
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: asset-manager-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB:       asset_manager
+      POSTGRES_USER:     asset_user
+      POSTGRES_PASSWORD: asset_pass
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U asset_user -d asset_manager"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: asset-manager-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DB_USERNAME:   asset_user
+      DB_PASSWORD:   asset_pass
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/asset_manager
+      UPLOAD_DIR:    /app/uploads
+      JWT_SECRET:    ${JWT_SECRET:-ThisIsAVeryLongSecretKeyForJWTTokenSigningThatIsAtLeast256BitsLong!!}
+    volumes:
+      - uploads_data:/app/uploads
+    ports:
+      - "8080:8080"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: asset-manager-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "80:80"
+
+volumes:
+  postgres_data:
+  uploads_data:

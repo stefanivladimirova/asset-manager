@@ -505,9 +505,48 @@ public class AllocationService {
         }
     }
 
+    private UUID resolveServerId(String value) {
+        if (value == null || value.isBlank()) return null;
+        try {
+            return UUID.fromString(value.trim());
+        } catch (IllegalArgumentException e) {
+            // treat as hostname
+            return serverRepo.findByHostname(value.trim())
+                .map(bg.assetmanager.domain.server.PhysicalServer::getId)
+                .orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.BAD_REQUEST,
+                    "No server found with hostname: " + value.trim()));
+        }
+    }
+
     private java.util.List<CreateVmRequest> parseJsonVms(org.springframework.web.multipart.MultipartFile file) throws Exception {
-        return objectMapper.readValue(file.getInputStream(),
-            objectMapper.getTypeFactory().constructCollectionType(java.util.List.class, CreateVmRequest.class));
+        java.util.List<java.util.Map<String, Object>> raw = objectMapper.readValue(file.getInputStream(),
+            objectMapper.getTypeFactory().constructCollectionType(java.util.List.class, java.util.Map.class));
+        java.util.List<CreateVmRequest> result = new java.util.ArrayList<>();
+        for (java.util.Map<String, Object> m : raw) {
+            String serverRef = m.containsKey("physicalServerId")
+                ? String.valueOf(m.get("physicalServerId"))
+                : m.containsKey("physicalServerHostname")
+                    ? String.valueOf(m.get("physicalServerHostname"))
+                    : null;
+            result.add(new CreateVmRequest(
+                resolveServerId(serverRef),
+                (String) m.get("name"),
+                parseVmType(m.containsKey("type") ? String.valueOf(m.get("type")) : null),
+                parseBigDecimal(m.containsKey("vcpuCount") ? String.valueOf(m.get("vcpuCount")) : null),
+                parseBigDecimal(m.containsKey("ramGb") ? String.valueOf(m.get("ramGb")) : null),
+                parseBigDecimal(m.containsKey("diskGb") ? String.valueOf(m.get("diskGb")) : null),
+                parseBigDecimal(m.containsKey("vgpuCount") ? String.valueOf(m.get("vgpuCount")) : null),
+                parseUuid(m.containsKey("assignedUserId") ? String.valueOf(m.get("assignedUserId")) : null),
+                (String) m.getOrDefault("assignedProject", null),
+                parseDate(m.containsKey("periodStart") ? String.valueOf(m.get("periodStart")) : null),
+                parseDate(m.containsKey("periodEnd") ? String.valueOf(m.get("periodEnd")) : null),
+                (String) m.getOrDefault("osImage", null),
+                parseUuid(m.containsKey("resourceRequestId") ? String.valueOf(m.get("resourceRequestId")) : null),
+                (String) m.getOrDefault("notes", null)
+            ));
+        }
+        return result;
     }
 
     private java.util.List<CreateVmRequest> parseCsvVms(org.springframework.web.multipart.MultipartFile file) throws Exception {
@@ -522,8 +561,11 @@ public class AllocationService {
                 String[] vals = parseCsvLine(line);
                 java.util.Map<String, String> m = new java.util.LinkedHashMap<>();
                 for (int i = 0; i < cols.length && i < vals.length; i++) m.put(cols[i].trim(), vals[i].trim());
+                String serverRef = m.containsKey("physicalServerId") && !m.get("physicalServerId").isBlank()
+                    ? m.get("physicalServerId")
+                    : m.getOrDefault("physicalServerHostname", null);
                 result.add(new CreateVmRequest(
-                    parseUuid(m.get("physicalServerId")),
+                    resolveServerId(serverRef),
                     m.get("name"),
                     parseVmType(m.get("type")),
                     parseBigDecimal(m.get("vcpuCount")),
