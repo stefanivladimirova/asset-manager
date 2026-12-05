@@ -19,19 +19,6 @@ COPY --from=build /app/target/*.jar app.jar
 RUN mkdir -p /app/uploads && chown -R appuser:appgroup /app
 USER appuser
 
-# DB connection — provided at runtime by docker-compose or CI/CD
-ARG DB_Host
-ARG DB_Port=5432
-ARG DB_Name
-ARG DB_Username
-ARG DB_Password
-ARG API_PORT=8080
-
-ENV SPRING_DATASOURCE_URL=jdbc:postgresql://${DB_Host}:${DB_Port}/${DB_Name}
-ENV DB_USERNAME=${DB_Username}
-ENV DB_PASSWORD=${DB_Password}
-ENV SERVER_PORT=${API_PORT}
-
 VOLUME ["/app/uploads"]
 
 EXPOSE 80/tcp
