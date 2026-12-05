@@ -74,7 +74,7 @@ class PhysicalServerControllerTest {
             LocalDate.of(2024, 1, 15), LocalDate.of(2027, 1, 15),
             new BigDecimal("12000.00"), 5, new BigDecimal("150.00"), "Dell BG",
             new BigDecimal("2400.00"), new BigDecimal("7200.00"), false,
-            null, null, "https://10.0.100.50", null, null,
+            null, null, "https://10.0.100.50", null, null, null,
             "SSH порт 2222", Instant.now(), Instant.now()
         );
     }
