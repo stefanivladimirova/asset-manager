@@ -153,9 +153,6 @@ export default function LoginPage() {
           )}
         </div>
 
-        <p className="text-center text-xs text-[var(--color-text-muted)] mt-6">
-          Default credentials: admin / Admin123!
-        </p>
       </div>
     </div>
   )
