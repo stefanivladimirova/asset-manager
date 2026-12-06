@@ -2,17 +2,6 @@ services:
 
   asset-manager:
     build:
-      context: ./frontend
-      dockerfile: Dockerfile
-    container_name: asset-manager-frontend
-    restart: unless-stopped
-    depends_on:
-      - asset-manager-backend
-    ports:
-      - "80:80"
-
-  asset-manager-backend:
-    build:
       context: .
       dockerfile: Dockerfile
     container_name: asset-manager-backend
@@ -21,6 +10,17 @@ services:
       - uploads_data:/app/uploads
     ports:
       - "8080:8080"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: asset-manager-frontend
+    restart: unless-stopped
+    depends_on:
+      - asset-manager
+    ports:
+      - "80:80"
 
 volumes:
   uploads_data:
